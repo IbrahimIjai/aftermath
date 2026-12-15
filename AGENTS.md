@@ -1,0 +1,11 @@
+# Aftermath — agent handoff
+
+Goal: exceptional Analytics, Data & Media submission. Keep Bun workspaces `web/` and `server/`, React Router frontend and Rust/Axum backend. The experience should feel like an editorial market archive, not a boilerplate dashboard. No synthetic market findings.
+
+1. Run `bun install`, `cargo fmt`, `cargo test`, `cargo clippy`, TS check and production web build. Fix compilation and integration issues first; commit lockfiles. Check actual CoinGecko response shapes and endpoint limits with the user's key. Capture sanitized real fixtures.
+2. Ensure archive, direct pool links, 30/90/180-day replay, export, comparison lab and mobile web layout work. Test empty histories, missing intervals, low prices, partial responses, closed candle boundaries and upstream errors. Never assume missing means zero or dead.
+3. Highest-impact extension: source a legitimate historical Solana launch cohort including inactive pools (verify availability and licensing). Persist original snapshots and metadata, deduplicate by mint, define an observation window and a severe drawdown event before analysis. Implement defensible right-censored survival analysis with uncertainty, at-risk counts, coverage and selection limitations. If data is unavailable, keep the manually selected comparison lab and label it correctly. Don't make population claims from active listings.
+4. Build 3–5 curated real case studies with verified mint/pool addresses and source links. Improve replay with time-proportional x-axis, gaps, volume and milestone annotations. If exploring liquidity migration, use actual swaps/transfers and never infer flow from market cap changes. Add an editorial export/share view. Do not add AI narration without data-backed evidence.
+5. Keep landing concise: headline, one archive CTA, optional lab link, short explanation. Distinct design from GeckoLens. Test responsiveness, keyboard navigation, contrast, reduced motion, loading states, and route refresh. Deploy backend with rate limits and HTTPS; web on Vercel. Rehearse <=3 minute demo showing original, verified findings and limitations.
+
+Acceptance: real data, reproducible stats, usable archive and replay, working public deployment, honest methodology, documented API and tests. Keep repository and submission separate from GeckoLens. No secrets or unverified claims.

@@ -1,0 +1,21 @@
+{
+  "name": "aftermath",
+  "private": true,
+  "workspaces": [
+    "web",
+    "server"
+  ],
+  "scripts": {
+    "dev": "bun run --filter aftermath-web dev",
+    "server": "bun run --filter aftermath-server dev",
+    "test": "bun run --filter aftermath-server test",
+    "check": "bun run --filter aftermath-web check",
+    "build": "bun run --filter aftermath-web build && bun run --filter aftermath-server build",
+    "browser": "node scripts/browser.cjs",
+    "verify": "node scripts/verify.mjs",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0"
+  }
+}

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import {
   Link,
   NavLink,
+  useLocation,
   useSearchParams,
   Route,
   Routes,
@@ -497,11 +498,15 @@ function Lab() {
                   {pct(r.stats!.returnPct)} return
                 </small>
               </Link>
-              <div className="bar">
+              <div className="bar" aria-hidden="true">
                 <span style={{ left: threshold + "%" }} />
                 <i
                   style={{
                     width: `${Math.min(100, r.stats!.maxDrawdownPct)}%`,
+                    backgroundColor:
+                      r.stats!.maxDrawdownPct >= threshold
+                        ? "#ff854c"
+                        : "#989c9e",
                   }}
                 />
               </div>
@@ -596,6 +601,10 @@ function Method() {
   );
 }
 export default function App() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
   return (
     <>
       <Header />
@@ -677,6 +686,9 @@ function Replay({
         role="img"
         aria-label="Daily USD closes and volume. Use the slider to inspect values."
         onPointerLeave={() => point(null)}
+        onPointerDown={(e) => {
+          if (e.pointerType !== "mouse") play(false);
+        }}
         onPointerMove={(e) => {
           const r = e.currentTarget.getBoundingClientRect(),
             pos = ((e.clientX - r.left) * 720) / r.width;
@@ -763,11 +775,35 @@ function Replay({
           strokeWidth="4"
           fill="#fff"
         />
+        {hover !== null && (
+          <g
+            pointerEvents="none"
+            transform={`translate(${x(k) > 360 ? x(k) - 216 : x(k) + 14},${Math.max(38, y(k) - 68)})`}
+          >
+            <rect
+              width="202"
+              height="90"
+              fill="#131415"
+              stroke="#88776a"
+              rx="6"
+            />
+            <text x="12" y="24" fontSize="20" fill="#efebe7">
+              {date(sel.time)}
+            </text>
+            <text x="12" y="51" fontSize="21" fill="#ff9964">
+              {money(sel.close)}
+            </text>
+            <text x="12" y="76" fontSize="19" fill="#efebe7">
+              Vol {money(sel.volume)}
+            </text>
+          </g>
+        )}
       </svg>
       <input
         className="range"
         type="range"
         aria-label="Historical replay day"
+        aria-valuetext={date(c[i].time) + " close " + money(c[i].close)}
         min={0}
         max={end}
         value={i}

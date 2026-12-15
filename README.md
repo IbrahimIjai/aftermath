@@ -19,7 +19,7 @@ test -f web/.env || cp web/.env.example web/.env
 bun run server
 ```
 
-In a second terminal run `bun run dev`. The defaults are http://localhost:5173 and http://localhost:8081. If Vite chooses a different port, set `WEB_ORIGIN` in server/.env to that exact origin and restart the API. Use localhost consistently.
+In a second terminal run `bun run dev`. The defaults are http://localhost:5173 and http://localhost:8081. If port 5173 is busy, set `VITE_PORT` in web/.env to a free port and `WEB_ORIGIN` in server/.env to that exact origin and restart the API. Use localhost consistently.
 
 Set `CG_API_KEY` only in server/.env. Use `CG_PLAN=pro` for Analyst or `demo` for Demo. Without a key the server uses the public GeckoTerminal API for discovery and live history. The frozen studies work offline with the local server running. A rejected configured key produces an error. No credential is required by the browser.
 

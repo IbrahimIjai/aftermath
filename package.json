@@ -12,6 +12,7 @@
     "check": "bun run --filter aftermath-web check",
     "build": "bun run --filter aftermath-web build && bun run --filter aftermath-server build",
     "browser": "node scripts/browser.cjs",
+    "portable": "bun run --filter aftermath-web build && bun run verify && node scripts/portable.mjs",
     "verify": "node scripts/verify.mjs",
     "smoke": "node scripts/smoke.mjs"
   },

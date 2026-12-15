@@ -1,3 +1,4 @@
+const portable = process.env.PORTABLE === "1";
 const { chromium } = require("playwright-core"),
   assert = require("node:assert");
 (async () => {
@@ -11,7 +12,14 @@ const { chromium } = require("playwright-core"),
         reducedMotion: "reduce",
       });
       p.setDefaultTimeout(45000);
-      p.on("pageerror", console.error);
+      const errors = [];
+      p.on("pageerror", (e) => errors.push(e.message));
+      if (portable) {
+        await p.context().setOffline(true);
+        p.on("request", (r) => {
+          if (r.url().startsWith("http")) errors.push(r.url());
+        });
+      }
       let button = (name) =>
           p.getByRole("button", { name, exact: true }).first().click(),
         link = (name) => p.getByRole("link", { name }).first().click(),
@@ -30,7 +38,13 @@ const { chromium } = require("playwright-core"),
           });
         assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
       }
-      await p.goto(process.env.WEB_URL || "http://localhost:5173");
+      await p.goto(
+        portable
+          ? require("node:url").pathToFileURL(
+              require("node:path").resolve("release/index.html"),
+            ).href
+          : process.env.WEB_URL || "http://localhost:5173",
+      );
       await p.waitForSelector(".chart");
       await shot("home");
       await select("Featured pool", "0");
@@ -83,6 +97,12 @@ const { chromium } = require("playwright-core"),
       await p.waitForSelector(".prose");
       await link("Archive");
       await p.getByLabel("Search Solana pools").fill("WIF");
+      if (portable) {
+        assert.equal(await p.locator("article").count(), 1);
+        assert.deepEqual(errors, []);
+        await p.close();
+        continue;
+      }
       await button("Search");
       await p.getByText("Live results").waitFor();
       await button("Measure next 3");
@@ -105,6 +125,7 @@ const { chromium } = require("playwright-core"),
       );
       await button("Search");
       await p.getByRole("alert").waitFor();
+      assert.deepEqual(errors, []);
       await p.close();
     }
   } finally {

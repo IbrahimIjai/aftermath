@@ -99,7 +99,13 @@ function Header() {
     </header>
   );
 }
-const studies = (days = 180) => api<History[]>("/v1/studies?days=" + days);
+const edition: Record<number, History[]> | null = JSON.parse(
+  document.getElementById("edition")?.textContent || "null",
+);
+const studies = (days = 180) =>
+  edition
+    ? Promise.resolve(edition[days])
+    : api<History[]>("/v1/studies?days=" + days);
 async function study(id: string, days: number) {
   const h = (await studies(days)).find((r) => r.pool.address === id);
   if (!h) throw Error("Study unavailable");
@@ -220,7 +226,7 @@ function Share() {
 function Detail() {
   const { address } = useParams();
   const [params, setParams] = useSearchParams();
-  const frozen = params.has("study");
+  const frozen = !!edition || params.has("study");
   const [h, setH] = useState<History | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(true);
@@ -282,7 +288,7 @@ function Detail() {
           <small className="mono">
             Pool {h.pool.address} · Mint {h.pool.mint ?? "unavailable"}
           </small>
-          {frozen && (
+          {frozen && !edition && (
             <Link to={"/pool/" + address + "?days=" + days}>
               Snapshot · Open live pool ↗
             </Link>
@@ -308,7 +314,10 @@ function Detail() {
               least two closes are needed for drawdown.
             </p>
           )}
-          <Replay key={`${address}-${days}-${frozen}`} history={h} />
+          <Replay
+            key={`${h.pool.address}-${h.requestedDays}-${frozen}`}
+            history={h}
+          />
           <div className="panel">
             <h2>Observed milestones</h2>
             {h.stats && <Findings h={h} />}
@@ -875,8 +884,9 @@ function Archive() {
       <div className="kicker">01 / Archive</div>
       <h1>Market histories.</h1>
       <p>
-        Browse fixed case studies or search live Solana pools. Open a live pool
-        to measure its drawdown.
+        {edition
+          ? "Offline edition · Three verified Solana pools. Search this collection by name, pool address or mint."
+          : "Browse fixed case studies or search live Solana pools. Open a live pool to measure its drawdown."}
       </p>
       <Search />
     </section>
@@ -940,7 +950,13 @@ function Search({
   type Row = { pool: Pool; stats: Stats | null };
   const list: Row[] = live
     ? live.map((pool) => ({ pool, stats: measured[pool.address] ?? null }))
-    : data;
+    : edition
+      ? data.filter(({ pool }) =>
+          [pool.name, pool.address, pool.mint].some((v) =>
+            v?.toLowerCase().includes(q.trim().toLowerCase()),
+          ),
+        )
+      : data;
   const score = (r: Row) =>
     sort === "Liquidity"
       ? r.pool.liquidityUsd
@@ -962,7 +978,7 @@ function Search({
         className="search"
         onSubmit={(e) => {
           e.preventDefault();
-          void load(q);
+          if (!edition) void load(q);
         }}
       >
         <input
@@ -971,18 +987,22 @@ function Search({
           value={q}
           onChange={(e) => query(e.target.value)}
         />
-        <button disabled={busy}>Search</button>
-        <button
-          className="outline"
-          type="button"
-          disabled={busy}
-          onClick={() => {
-            query("");
-            void load("");
-          }}
-        >
-          Recent pools
-        </button>
+        {!edition && (
+          <>
+            <button disabled={busy}>Search</button>
+            <button
+              className="outline"
+              type="button"
+              disabled={busy}
+              onClick={() => {
+                query("");
+                void load("");
+              }}
+            >
+              Recent pools
+            </button>
+          </>
+        )}
       </form>
       {failure && <p role="alert">{failure}</p>}
       <div className="split">

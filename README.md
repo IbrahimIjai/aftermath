@@ -88,3 +88,9 @@ Override `API_URL` for smoke and verify, `WEB_URL` for browser tests and `CHROME
 ## Hackathon work
 
 The December 15 work extends the existing scaffold with the frozen pool-versus-coin study, capture verification, decline and recovery timing, volume and gap rendering, playback controls, live drawdown sorting, threshold comparisons, evidence sharing, browser tests and container hardening.
+
+## Portable judging edition
+
+With the local API running, use `bun run portable` to verify every frozen series and package the production interface as `release/index.html`. Open the file in Chrome or serve it from a static host. Hash routes support direct navigation and refresh without rewrite rules. This edition searches the three archived pools and supports replay, window changes, comparisons and exports. Live discovery requires the full deployment above.
+
+Run `PORTABLE=1 bun run browser` to exercise the portable build with network access disabled. The generated release folder is ignored by Git. See [SUBMISSION.md](SUBMISSION.md) for the project description.
